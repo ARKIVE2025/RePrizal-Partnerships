@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Steady Quote · Partnership Framework</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: rgba(201,168,76,0.15);
+      --gold-dim2: rgba(201,168,76,0.08);
+      --white: #f5f0e8;
+      --off-white: #ccc7bb;
+      --dark: #060608;
+      --dark-mid: #0d0d14;
+      --dark-card: rgba(255,255,255,0.04);
+      --dark-card2: rgba(255,255,255,0.03);
+      --border: rgba(201,168,76,0.25);
+      --border-dim: rgba(201,168,76,0.12);
+      --text-body: #b8b2a8;
+      --text-dim: rgba(180,170,150,0.5);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--dark);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    #nav-dots {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #nav-dots span {
+      display: block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.18);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+    }
+    #nav-dots span.active {
+      background: var(--gold);
+      border-color: var(--gold-light);
+      box-shadow: 0 0 7px var(--gold);
+    }
+
+    .logo-fixed {
+      position: fixed;
+      top: 20px; left: 20px;
+      z-index: 9999;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    section {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 100px 24px 60px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.85s ease, transform 0.85s ease; }
+    .reveal.delay-1 { transition-delay: 0.12s; }
+    .reveal.delay-2 { transition-delay: 0.24s; }
+    .reveal.delay-3 { transition-delay: 0.36s; }
+    .reveal.delay-4 { transition-delay: 0.5s; }
+    .reveal.delay-5 { transition-delay: 0.65s; }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    .eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.58rem, 2vw, 0.7rem);
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.75rem, 6vw, 3.5rem);
+      letter-spacing: -0.01em;
+      color: var(--white);
+      line-height: 1.15;
+    }
+
+    h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    p.body-text {
+      font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+      line-height: 1.8;
+      color: var(--text-body);
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .gold-line {
+      display: inline-block;
+      width: 50px; height: 2px;
+      background: var(--gold);
+      margin: 18px auto;
+      flex-shrink: 0;
+    }
+
+    /* WELCOME GATE */
+    #welcome-gate {
+      position: fixed;
+      inset: 0;
+      background: var(--dark);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px;
+      overflow-y: auto;
+      transition: opacity 1.1s ease, visibility 1.1s ease;
+    }
+    #welcome-gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .gate-glow {
+      position: absolute;
+      width: min(600px, 100vw);
+      height: min(600px, 100vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulse-glow 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+      50% { transform: translate(-50%,-50%) scale(1.12); opacity: 1; }
+    }
+
+    .gate-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 660px;
+      width: 100%;
+    }
+
+    .gate-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 10vw, 5rem);
+      letter-spacing: 0.08em;
+      color: transparent;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), #a07830);
+      -webkit-background-clip: text;
+      background-clip: text;
+      margin-bottom: 4px;
+      animation: shimmer 3s ease-in-out infinite;
+      line-height: 1;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.2); }
+    }
+
+    .gate-tagline {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.52rem, 2vw, 0.68rem);
+      letter-spacing: clamp(0.15em, 1vw, 0.28em);
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 36px;
+      opacity: 0.8;
+    }
+
+    .gate-message {
+      font-size: clamp(0.92rem, 2.5vw, 1.08rem);
+      line-height: 1.85;
+      color: #c8c0b0;
+      margin-bottom: 14px;
+      font-weight: 300;
+    }
+    .gate-message strong { color: var(--white); font-weight: 600; }
+
+    .gate-sub {
+      font-size: clamp(0.8rem, 2vw, 0.9rem);
+      color: rgba(200,192,176,0.55);
+      margin-bottom: 40px;
+      line-height: 1.75;
+    }
+
+    .btn-enter {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 36px;
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.82rem, 2.5vw, 0.95rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-enter::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold-dim);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s ease;
+    }
+    .btn-enter:hover::before { transform: scaleX(1); }
+    .btn-enter:hover { box-shadow: 0 0 24px rgba(201,168,76,0.2); }
+
+    /* CARDS */
+    .info-card {
+      background: var(--dark-card);
+      border: 1px solid var(--border-dim);
+      padding: 28px 32px;
+      text-align: left;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      max-width: 780px;
+      width: 100%;
+    }
+
+    .stat-card {
+      background: var(--dark-card);
+      border: 1px solid var(--border-dim);
+      padding: 24px 28px;
+      text-align: left;
+    }
+    .stat-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* MODULE CARDS */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      max-width: 820px;
+      width: 100%;
+    }
+    .module-card {
+      background: var(--dark-card2);
+      border: 1px solid var(--border-dim);
+      padding: 22px 20px;
+      text-align: left;
+      transition: border-color 0.3s ease;
+    }
+    .module-card:hover { border-color: var(--border); }
+    .module-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .module-card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .module-card p { font-size: 0.84rem; line-height: 1.65; color: var(--text-body); }
+
+    /* BENEFIT ROW */
+    .benefit-list {
+      max-width: 700px;
+      width: 100%;
+      text-align: left;
+    }
+    .benefit-item {
+      display: flex;
+      gap: 18px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .benefit-item:last-child { border-bottom: none; }
+    .benefit-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      min-width: 28px;
+      padding-top: 3px;
+    }
+    .benefit-item h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 5px;
+    }
+    .benefit-item p { font-size: 0.88rem; line-height: 1.7; color: var(--text-body); }
+
+    /* TERMS ADJUSTER */
+    .adjuster-wrap {
+      background: var(--dark-card);
+      border: 1px solid var(--border);
+      padding: 36px 40px;
+      max-width: 700px;
+      width: 100%;
+      text-align: left;
+    }
+    .adjuster-row { margin-bottom: 28px; }
+    .adjuster-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .adjuster-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--white);
+      display: block;
+      margin-bottom: 10px;
+    }
+    .slider-track {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 2px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    .slider-track::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .slider-track::-webkit-slider-thumb:hover { transform: scale(1.3); }
+    .slider-track::-moz-range-thumb {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: none;
+      cursor: pointer;
+    }
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .slider-hints span {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.56rem;
+      color: var(--text-dim);
+    }
+    .adjuster-insight {
+      background: var(--gold-dim2);
+      border-left: 2px solid var(--gold);
+      padding: 14px 18px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--text-body);
+      line-height: 1.7;
+    }
+    .adjuster-insight strong { color: var(--gold-light); font-weight: 600; }
+    .adjuster-divider {
+      border: none;
+      border-top: 1px solid var(--border-dim);
+      margin: 28px 0;
+    }
+    .live-summary {
+      background: var(--gold-dim2);
+      border: 1px solid var(--border-dim);
+      padding: 22px 26px;
+      margin-top: 28px;
+    }
+    .live-summary .eyebrow { margin-bottom: 14px; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-key {
+      font-size: 0.82rem;
+      color: var(--text-body);
+    }
+    .summary-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+
+    /* MILESTONES */
+    .milestone-list { max-width: 680px; width: 100%; text-align: left; }
+    .milestone-item {
+      display: flex;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-dim);
+      position: relative;
+    }
+    .milestone-item:last-child { border-bottom: none; }
+    .milestone-circle {
+      width: 36px; height: 36px; min-width: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .milestone-item h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 5px;
+    }
+    .milestone-item p { font-size: 0.85rem; line-height: 1.7; color: var(--text-body); }
+    .milestone-tag {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.56rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      border: 1px solid var(--border-dim);
+      padding: 3px 8px;
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+
+    /* IP GRID */
+    .ip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      max-width: 780px;
+      width: 100%;
+    }
+    .ip-card {
+      background: var(--dark-card2);
+      border: 1px solid var(--border-dim);
+      padding: 22px 22px;
+      text-align: left;
+    }
+    .ip-icon {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .ip-card h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+    .ip-card p { font-size: 0.83rem; line-height: 1.65; color: var(--text-body); }
+
+    /* SIGNATURE SECTION */
+    .sig-wrap {
+      background: var(--dark-card);
+      border: 1px solid var(--border);
+      padding: 40px;
+      max-width: 760px;
+      width: 100%;
+      text-align: left;
+    }
+    .sig-intro {
+      font-size: 0.88rem;
+      line-height: 1.9;
+      color: var(--text-body);
+      margin-bottom: 28px;
+    }
+    .sig-terms-preview {
+      background: var(--dark);
+      border: 1px solid var(--border-dim);
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .sig-terms-preview .eyebrow { margin-bottom: 12px; }
+    .sig-line-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(201,168,76,0.08);
+      font-size: 0.84rem;
+    }
+    .sig-line-item:last-child { border-bottom: none; }
+    .sig-line-item span:first-child { color: var(--text-body); }
+    .sig-line-item span:last-child { color: var(--gold-light); font-family: 'Syne', sans-serif; font-weight: 600; }
+
+    .field-group { margin-bottom: 22px; }
+    .field-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 8px;
+    }
+    .field-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      font-family: 'Lato', sans-serif;
+      font-size: 1rem;
+      color: var(--white);
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+    .field-input:focus { border-bottom-color: var(--gold-light); }
+    .field-input::placeholder { color: rgba(180,170,150,0.3); }
+    .sig-canvas-wrap {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      margin-top: 8px;
+      position: relative;
+    }
+    #sig-canvas {
+      display: block;
+      width: 100%;
+      height: 100px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .sig-canvas-label {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .sig-canvas-label.hidden { opacity: 0; }
+    .sig-clear {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.58rem;
+      color: var(--text-dim);
+      background: none;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      padding: 6px 0;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .sig-clear:hover { color: var(--gold); }
+    .sig-legal {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      margin: 22px 0;
+      padding: 14px 18px;
+      border-left: 2px solid var(--border-dim);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .checkbox-row input[type="checkbox"] {
+      appearance: none;
+      width: 18px; height: 18px;
+      min-width: 18px;
+      border: 1px solid var(--gold);
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      margin-top: 2px;
+    }
+    .checkbox-row input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      top: -1px; left: 2px;
+      color: var(--gold);
+      font-size: 13px;
+    }
+    .checkbox-row label {
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: var(--text-body);
+      cursor: pointer;
+    }
+    .btn-sign {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 36px;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .btn-sign:hover { background: rgba(201,168,76,0.2); box-shadow: 0 0 24px rgba(201,168,76,0.15); }
+    .btn-sign:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* SUCCESS */
+    #sig-success {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .success-mark {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin: 0 auto 20px;
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    /* PRINT STYLES */
+    @media print {
+      #welcome-gate, #nav-dots, .logo-fixed { display: none !important; }
+      section { min-height: auto !important; page-break-inside: avoid; }
+      body { background: white; color: #111; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+
+    footer {
+      padding: 40px 24px;
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border-dim);
+    }
+    footer .f-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV DOTS -->
+<div id="nav-dots"></div>
+<span class="logo-fixed">ANDRE METHOD</span>
+
+<!-- WELCOME GATE -->
+<div id="welcome-gate">
+  <div class="gate-glow"></div>
+  <div class="gate-content">
+    <div class="gate-logo">STEADY QUOTE</div>
+    <p class="gate-tagline">A Partnership Framework · Prepared for Debra Holt</p>
+    <div style="width:40px;height:1px;background:var(--gold);margin:0 auto 28px;opacity:0.4;"></div>
+    <p class="gate-message">
+      <strong>Debra,</strong> what you're about to review is not a standard vendor proposal.<br>
+      It is an invitation into a <strong>technical partnership</strong> — one built on transparency,<br>
+      shared risk, and long-term mutual value.
+    </p>
+    <p class="gate-sub">
+      Built on the Andre Method · Always Available<br>
+      This document is interactive. You will be able to adjust terms before signing.
+    </p>
+    <button class="btn-enter" onclick="enterExperience()">
+      <span>Review the Framework</span>
+      <span>→</span>
+    </button>
+  </div>
+</div>
+
+<!-- SECTION 1: THE OPPORTUNITY -->
+<section id="opportunity">
+  <div class="reveal eyebrow">The Opportunity</div>
+  <h2 class="reveal delay-1">You're Not Just Getting<br>Software. You're Getting<br>Infrastructure.</h2>
+  <div class="gold-line reveal delay-2"></div>
+  <p class="reveal delay-2 body-text" style="margin-bottom:32px;">
+    Steady Quote is a custom-built, enterprise-grade quoting platform designed specifically
+    for the drop-ship catering and distribution model — the exact operational environment
+    your business runs in every day.
+  </p>
+  <div class="card-grid reveal delay-3">
+    <div class="stat-card">
+      <div class="stat-label">Market Value</div>
+      <div class="stat-value">$55,000</div>
+      <div class="stat-sub">Fair market cost to commission this build from a U.S. development agency</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Your Partner Rate</div>
+      <div class="stat-value">$3,500</div>
+      <div class="stat-sub">Your commitment fee — adjustable in this document</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Your Savings</div>
+      <div class="stat-value">93%</div>
+      <div class="stat-sub">Discount provided in exchange for a long-term partnership structure</div>
+    </div>
+  </div>
+  <p class="reveal delay-4 body-text" style="margin-top:28px;font-size:0.84rem;color:var(--text-dim);">
+    This discount is not charity. It is a deliberate trade — detailed in the terms section below.
+  </p>
+</section>
+
+<!-- SECTION 2: THE ANDRE METHOD ADVANTAGE -->
+<section id="method">
+  <div class="reveal eyebrow">The Andre Method</div>
+  <h2 class="reveal delay-1">Why This Partnership<br>Costs Less.</h2>
+  <div class="gold-line reveal delay-2"></div>
+  <p class="reveal delay-2 body-text" style="margin-bottom:36px;">
+    A traditional development agency charges for everything — discovery, design, architecture, testing, deployment.
+    The Andre Method eliminates the most expensive phases by arriving with the work already done.
+  </p>
+  <div class="benefit-list reveal delay-3">
+    <div class="benefit-item">
+      <span class="benefit-num">01</span>
+      <div>
+        <h4>Design Phase: Eliminated</h4>
+        <p>The 4 core UI modules — Dashboard, Pantry, Quote Detail, and Vault — are fully designed, coded, and theme-ready. A standard agency bills $10,000–$18,000 for this phase alone. You receive it as part of the partnership.</p>
+      </div>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-num">02</span>
+      <div>
+        <h4>Architecture: Pre-Mapped</h4>
+        <p>The full system architecture — Next.js routing, Supabase database schema, Realtime sync layer, and Vercel deployment pipeline — is already documented and tested. No discovery billing. No change orders for "scope we didn't account for."</p>
+      </div>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-num">03</span>
+      <div>
+        <h4>No Per-User License Fees</h4>
+        <p>Legacy quoting software like AutoQuotes charges $100+ per user seat per month. Your team sharing a single login causes session collisions and overwritten data. Steady Quote replaces that with a single workspace fee — owned infrastructure, no third-party rent.</p>
+      </div>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-num">04</span>
+      <div>
+        <h4>Built for Your Business Model</h4>
+        <p>Drop-ship catering math is not generic. Landed cost automation, freight calculation, and revision history that protects against overwritten quotes — this system was built around the exact workflow your business operates on, not adapted from a template.</p>
+      </div>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-num">05</span>
+      <div>
+        <h4>Zero Data Loss Architecture</h4>
+        <p>The Revision Vault stores every state change. If a quote is overwritten, corrupted, or priced incorrectly, any prior version can be selectively restored. The cost of one bad quote — a mispriced freight job, for example — likely exceeds the entire commitment fee.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: THE BUILD -->
+<section id="build">
+  <div class="reveal eyebrow">The System</div>
+  <h2 class="reveal delay-1">Four Modules.<br>One Unbreakable Workspace.</h2>
+  <div class="gold-line reveal delay-2"></div>
+  <p class="reveal delay-2 body-text" style="margin-bottom:32px;">
+    Steady Quote is not a single page. It is a four-module platform, each serving a distinct operational role and working together in real time.
+  </p>
+  <div class="module-grid reveal delay-3">
+    <div class="module-card">
+      <span class="module-num">MODULE 01</span>
+      <h3>Dashboard</h3>
+      <p>Live feed of all active projects. Shows real-time lock status — who is working in which quote at any moment. No more session collisions.</p>
+    </div>
+    <div class="module-card">
+      <span class="module-num">MODULE 02</span>
+      <h3>Pantry</h3>
+      <p>Permanent global library of custom products, vendor items, and media assets. Built once, available across every quote. Eliminates re-entry labor.</p>
+    </div>
+    <div class="module-card">
+      <span class="module-num">MODULE 03</span>
+      <h3>Quote Detail</h3>
+      <p>The live workspace. Sectional locking prevents overwrites. Landed cost math is automated. Every change is saved in the background, continuously.</p>
+    </div>
+    <div class="module-card">
+      <span class="module-num">MODULE 04</span>
+      <h3>Vault</h3>
+      <p>Complete revision history for every quote. Compare any two versions side by side. Selectively pull a single line item from a prior state back to the live quote.</p>
+    </div>
+  </div>
+  <p class="reveal delay-4 body-text" style="margin-top:28px;font-size:0.82rem;color:var(--text-dim);">
+    Tech Stack: Next.js · Supabase PostgreSQL + Realtime · Vercel · Node.js
+  </p>
+</section>
+
+<!-- SECTION 4: THE TRADE -->
+<section id="trade">
+  <div class="reveal eyebrow">The Value Exchange</div>
+  <h2 class="reveal delay-1">The Trade Is Simple.<br>The Protection Is Real.</h2>
+  <div class="gold-line reveal delay-2"></div>
+  <p class="reveal delay-2 body-text" style="margin-bottom:36px;">
+    This arrangement is not a standard client-vendor relationship. It is a strategic partnership trade.
+    Understanding this distinction protects both parties and ensures the work is completed correctly.
+  </p>
+  <div class="info-card reveal delay-3" style="margin-bottom:20px;">
+    <div class="eyebrow" style="margin-bottom:16px;">What You Bring</div>
+    <p style="font-size:0.9rem;line-height:1.8;color:var(--text-body);">
+      A live-fire operational environment to validate the build. Industry-specific logic that no generic platform can replicate. Legacy data for the SQ Bridge ingestion test. A business actively generating quotes — which provides real-world stress testing that no laboratory can produce.
+    </p>
+    <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border-dim);">
+      <div class="eyebrow" style="margin-bottom:16px;">What the Developer Brings</div>
+      <p style="font-size:0.9rem;line-height:1.8;color:var(--text-body);">
+        A complete B2B infrastructure — designed, architected, and deployed — valued at $55,000 in the current U.S. development market. Delivered at a partner rate in exchange for a long-term revenue arrangement once the system is in production.
+      </p>
+    </div>
+    <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border-dim);display:flex;align-items:center;gap:16px;">
+      <span style="font-family:'Space Mono',monospace;font-size:0.62rem;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;">The Result</span>
+      <p style="font-size:0.88rem;color:var(--text-body);line-height:1.7;">Neither party is working for free. The commitment fee ensures the developer's infrastructure costs are covered. The residual structure ensures long-term compensation for ongoing value delivered.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: INTERACTIVE TERMS -->
+<section id="terms">
+  <div class="reveal eyebrow">Interactive Terms</div>
+  <h2 class="reveal delay-1">Set the Terms<br>That Work for You.</h2>
+  <div class="gold-line reveal delay-2"></div>
+  <p class="reveal delay-2 body-text" style="margin-bottom:36px;">
+    Adjust the sliders below. As the upfront commitment changes, the residual rate adjusts to maintain
+    project viability. Both numbers are negotiable — but both must be present for the agreement to stand.
+  </p>
+  <div class="adjuster-wrap reveal delay-3">
+    <!-- UPFRONT SLIDER -->
+    <div class="adjuster-row">
+      <span class="adjuster-label">Upfront Commitment Fee</span>
+      <span class="adjuster-value" id="upfront-display">$3,500</span>
+      <input type="range" class="slider-track" id="upfront-slider" min="0" max="7500" step="500" value="3500" oninput="updateTerms()">
+      <div class="slider-hints">
+        <span>$0 · Pure equity trade</span>
+        <span>$3,500 · Recommended</span>
+        <span>$7,500 · Reduced residual</span>
+      </div>
+    </div>
+    <div class="adjuster-insight" id="upfront-insight">
+      <strong>Recommended balance.</strong> $3,500 covers server infrastructure (Supabase, Vercel), initial architecture setup, and approximately 40–60 hours of focused development. This is roughly 6% of fair market rate.
+    </div>
+
+    <hr class="adjuster-divider">
+
+    <!-- RESIDUAL SLIDER -->
+    <div class="adjuster-row">
+      <span class="adjuster-label">Post-Production Residual Rate</span>
+      <span class="adjuster-value" id="residual-display">10%</span>
+      <input type="range" class="slider-track" id="residual-slider" min="5" max="25" step="1" value="10" oninput="updateTerms()">
+      <div class="slider-hints">
+        <span>5% · High upfront offset</span>
+        <span>10% · Standard partner rate</span>
+        <span>25% · Low/no upfront</span>
+      </div>
+    </div>
+    <div class="adjuster-insight" id="residual-insight">
+      <strong>Standard partner rate.</strong> At 10%, the residual is applied to all wholesale revenue processed through Steady Quote once the Production Trigger is reached (11th quote generated). This is standard for equity-in-lieu arrangements.
+    </div>
+
+    <hr class="adjuster-divider">
+
+    <!-- LIVE SUMMARY -->
+    <div class="live-summary">
+      <div class="eyebrow">Live Term Summary</div>
+      <div class="summary-row">
+        <span class="summary-key">Upfront Commitment Fee</span>
+        <span class="summary-val" id="s-upfront">$3,500</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Post-Production Residual</span>
+        <span class="summary-val" id="s-residual">10% of wholesale revenue</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Production Trigger</span>
+        <span class="summary-val">11th quote generated</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">IP Ownership</span>
+        <span class="summary-val">Developer · 100%</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Client License Type</span>
+        <span class="summary-val">Non-Exclusive User License</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-key">Estimated Discount from Market Rate</span>
+        <span class="summary-val" id="s-discount">93% ($51,500)</span>
+      </div>
+      <div id="balance-warning" style="display:none;margin-top:14px;padding:12px 16px;background:rgba(201,168,76,0.08);border-left:2px solid var(--gold);font-size:0.8rem;color:var(--text-body);line-height:1.7;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: MILESTONES / POC PROTECTION -->
+<section id="milestones">
+  <div class="reveal eyebrow">Proof of Concept Protection</div>
+  <h2 class="reveal delay-1">Your $<span id="ms-amount">3,500</span> Is<br>Milestone-Protected.</h2>
+  <div class="gold-line reveal delay-2"></div>
+  <p class="reveal delay-2 body-text" style="margin-bottom:36px;">
+    The Proof of Concept phase is divided into three verifiable milestones. Each one represents
+    a tangible deliverable you can inspect before the project advances. If Milestone 1 is not
+    delivered on time, the commitment fee is refundable minus documented infrastructure costs.
+  </p>
+  <div class="milestone-list reveal delay-3">
+    <div class="milestone-item">
+      <div class="milestone-circle">1</div>
+      <div>
+        <h4>The Shell — Milestone 1</h4>
+        <p>All 4 UI modules (Dashboard, Pantry, Quote Detail, Vault) are live on a private Vercel URL. You can log in, navigate, and verify the interface and theme are correctly implemented from the provided HTML builds.</p>
+        <span class="milestone-tag">Deliverable within 14 days · Refund-eligible if missed</span>
+      </div>
+    </div>
+    <div class="milestone-item">
+      <div class="milestone-circle">2</div>
+      <div>
+        <h4>The Ingestion — Milestone 2</h4>
+        <p>Successful import of one legacy export file via the SQ Bridge. Your existing data — products, vendor items, historical quote structure — migrates cleanly into the Steady Quote Pantry and database.</p>
+        <span class="milestone-tag">Data integrity verified · Client-witnessed test</span>
+      </div>
+    </div>
+    <div class="milestone-item">
+      <div class="milestone-circle">3</div>
+      <div>
+        <h4>The Success Trigger — Milestone 3</h4>
+        <p>Three project quotes are generated end-to-end without error. Landed cost math is accurate. Sectional locking is verified between two simultaneous users. Vault stores and retrieves a revision correctly. At this point, the system is declared Production Ready and the residual clause activates.</p>
+        <span class="milestone-tag">Production Ready · Residual clause activates</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: IP & LICENSING -->
+<section id="ip">
+  <div class="reveal eyebrow">Intellectual Property</div>
+  <h2 class="reveal delay-1">Who Owns What.<br>Clearly.</h2>
+  <div class="gold-line reveal delay-2"></div>
+  <p class="reveal delay-2 body-text" style="margin-bottom:36px;">
+    Transparency on IP is non-negotiable. These terms are not punitive — they are protective for both parties and standard in any professional software licensing agreement.
+  </p>
+  <div class="ip-grid reveal delay-3">
+    <div class="ip-card">
+      <span class="ip-icon">🔐</span>
+      <h4>Source Code Ownership</h4>
+      <p>All source code, database architecture, and proprietary logic — including the SQ Bridge, Revision Vault, and Sectional Locking system — remain the exclusive property of the Developer.</p>
+    </div>
+    <div class="ip-card">
+      <span class="ip-icon">🗝️</span>
+      <h4>Your License</h4>
+      <p>The Client receives a Non-Exclusive, Non-Transferable User License. You may use the system for internal business operations indefinitely. This license cannot be resold, sub-licensed, or transferred.</p>
+    </div>
+    <div class="ip-card">
+      <span class="ip-icon">🚫</span>
+      <h4>What's Protected</h4>
+      <p>The Client may not modify the source code, deploy separate instances, or share access credentials outside their organization without written consent from the Developer.</p>
+    </div>
+    <div class="ip-card">
+      <span class="ip-icon">📋</span>
+      <h4>Audit Rights</h4>
+      <p>The Developer retains administrative access to system Activity Logs and Vault History to verify quote volume for residual calculations. This access is read-only and used solely for billing verification.</p>
+    </div>
+  </div>
+  <div class="info-card reveal delay-4" style="margin-top:24px;">
+    <p style="font-size:0.84rem;line-height:1.8;color:var(--text-body);">
+      <strong style="color:var(--gold-light);">Plain English:</strong> You get a powerful, custom-built platform to run your business on — permanently, with no monthly licensing fee to a third party. The Developer keeps the code and receives residuals as the system generates value. Neither party loses. Both parties win long-term.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 8: SIGNATURE -->
+<section id="sign">
+  <div class="reveal eyebrow">Agreement & Signature</div>
+  <h2 class="reveal delay-1">Review. Agree. Sign.</h2>
+  <div class="gold-line reveal delay-2"></div>
+  <p class="reveal delay-2 body-text" style="margin-bottom:36px;">
+    The terms below reflect your selections from this document. By signing, both parties agree to the
+    Proof of Concept partnership framework as described. This document constitutes a Memorandum of
+    Understanding (MOU) and will be converted to a formal Master Service Agreement (MSA) upon
+    successful completion of Milestone 3.
+  </p>
+
+  <div class="sig-wrap reveal delay-3" id="sig-form-area">
+    <!-- TERM RECAP -->
+    <div class="sig-terms-preview">
+      <div class="eyebrow">Terms as Selected</div>
+      <div class="sig-line-item">
+        <span>Upfront Commitment Fee</span>
+        <span id="sig-upfront">$3,500</span>
+      </div>
+      <div class="sig-line-item">
+        <span>Post-Production Residual Rate</span>
+        <span id="sig-residual">10% of wholesale revenue</span>
+      </div>
+      <div class="sig-line-item">
+        <span>Production Trigger</span>
+        <span>11th quote generated by the system</span>
+      </div>
+      <div class="sig-line-item">
+        <span>PoC Phase Duration</span>
+        <span>30 days or first 10 quotes</span>
+      </div>
+      <div class="sig-line-item">
+        <span>IP Ownership</span>
+        <span>Developer retains 100% of source code</span>
+      </div>
+      <div class="sig-line-item">
+        <span>Client License</span>
+        <span>Non-Exclusive User License · Perpetual</span>
+      </div>
+      <div class="sig-line-item">
+        <span>Milestone 1 Refund Clause</span>
+        <span>Active — if Shell not delivered in 14 days</span>
+      </div>
+    </div>
+
+    <p class="sig-intro">
+      Please complete the fields below. Your typed name, date, and drawn signature together
+      constitute your acknowledgment of this Memorandum of Understanding. A formal Master Service
+      Agreement will be issued upon successful Proof of Concept completion.
+    </p>
+
+    <!-- FIELDS -->
+    <div class="field-group">
+      <label class="field-label" for="sig-name">Full Legal Name</label>
+      <input type="text" class="field-input" id="sig-name" placeholder="Debra Holt" autocomplete="name" oninput="checkReady()">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="sig-title">Title / Role</label>
+      <input type="text" class="field-input" id="sig-title" placeholder="Owner · Always Available" oninput="checkReady()">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="sig-email">Email Address</label>
+      <input type="email" class="field-input" id="sig-email" placeholder="debra@alwaysavailable.com" autocomplete="email" oninput="checkReady()">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="sig-date">Date</label>
+      <input type="text" class="field-input" id="sig-date" readonly>
+    </div>
+
+    <!-- SIGNATURE PAD -->
+    <div class="field-group">
+      <label class="field-label">Signature</label>
+      <div class="sig-canvas-wrap">
+        <canvas id="sig-canvas" width="700" height="100"></canvas>
+        <span class="sig-canvas-label" id="sig-canvas-hint">Sign here with mouse or touch</span>
+      </div>
+      <button class="sig-clear" onclick="clearSig()">✕ Clear Signature</button>
+    </div>
+
+    <!-- AGREEMENTS -->
+    <div class="checkbox-row">
+      <input type="checkbox" id="ck1" onchange="checkReady()">
+      <label for="ck1">I have read and understand the full Partnership Framework, including the Value Exchange, IP & Licensing terms, and PoC Milestone structure as presented in this document.</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="ck2" onchange="checkReady()">
+      <label for="ck2">I understand the upfront commitment fee and post-production residual rate as adjusted and displayed in the Terms Summary above, and I agree to these as the basis for the Memorandum of Understanding.</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="ck3" onchange="checkReady()">
+      <label for="ck3">I understand that the Developer retains 100% ownership of all source code and that I am receiving a Non-Exclusive User License for internal business use only.</label>
+    </div>
+
+    <p class="sig-legal">
+      This Memorandum of Understanding (MOU) is entered into as of the date signed above, between
+      the Client (Debra Holt / Always Available) and the Developer (Andre Method). This MOU
+      establishes the foundational terms of a technology partnership for the development and
+      deployment of the Steady Quote platform. Upon successful completion of Milestone 3 (Production
+      Ready status), both parties agree to execute a formal Master Service Agreement (MSA) reflecting
+      the full commercial terms of the partnership. This document does not constitute a final binding
+      contract and is intended as a good-faith framework for the Proof of Concept phase.
+    </p>
+
+    <button class="btn-sign" id="sign-btn" disabled onclick="submitAgreement()">
+      Sign & Confirm Partnership Framework →
+    </button>
+  </div>
+
+  <!-- SUCCESS STATE -->
+  <div id="sig-success">
+    <div class="success-mark">✓</div>
+    <div class="eyebrow" style="margin-bottom:12px;">Agreement Acknowledged</div>
+    <h2 style="font-size:clamp(1.4rem,4vw,2.2rem);margin-bottom:16px;">The Framework is Signed.</h2>
+    <div class="gold-line" style="margin:0 auto 20px;"></div>
+    <p class="body-text" style="margin:0 auto 28px;">
+      Thank you, Debra. Your acknowledgment has been recorded. The Developer will be in
+      contact within 48 hours to confirm the upfront commitment and initiate Phase 1.
+    </p>
+    <div class="info-card" style="text-align:left;margin:0 auto 20px;">
+      <div class="eyebrow" style="margin-bottom:14px;">Your Next Steps</div>
+      <div class="benefit-item">
+        <span class="benefit-num">01</span>
+        <div><h4 style="font-size:0.9rem;">Await Developer Confirmation</h4><p>The Developer will confirm receipt and issue a formal payment instruction for the commitment fee within 48 hours.</p></div>
+      </div>
+      <div class="benefit-item">
+        <span class="benefit-num">02</span>
+        <div><h4 style="font-size:0.9rem;">Prepare Your Legacy Data</h4><p>Gather your existing product library and any prior quote exports. This will be used for the Milestone 2 ingestion test via the SQ Bridge.</p></div>
+      </div>
+      <div class="benefit-item" style="border-bottom:none;">
+        <span class="benefit-num">03</span>
+        <div><h4 style="font-size:0.9rem;">Review Milestone 1 Delivery</h4><p>Within 14 days of commitment fee receipt, you will receive a private Vercel URL with all 4 modules live and navigable.</p></div>
+      </div>
+    </div>
+    <button class="btn-enter" onclick="window.print()">
+      <span>Print / Save This Document</span>
+      <span>↓</span>
+    </button>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">ANDRE METHOD</div>
+  <p>Steady Quote Partnership Framework · Prepared for Debra Holt · Always Available</p>
+  <p style="margin-top:8px;">andremethod.com · Built with intention. Designed for builders.</p>
+</footer>
+
+<script>
+  document.body.style.overflow = 'hidden';
+
+  function enterExperience() {
+    document.getElementById('welcome-gate').classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  /* Set today's date */
+  const today = new Date();
+  const dateStr = today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('sig-date').value = dateStr;
+
+  /* TERMS LOGIC */
+  const MARKET_VALUE = 55000;
+
+  function getResidualForUpfront(upfront) {
+    if (upfront >= 7000) return 7;
+    if (upfront >= 5500) return 8;
+    if (upfront >= 4500) return 9;
+    if (upfront >= 3000) return 10;
+    if (upfront >= 2000) return 13;
+    if (upfront >= 1000) return 16;
+    if (upfront >= 500) return 20;
+    return 25;
+  }
+
+  function updateTerms() {
+    const upfrontSlider = document.getElementById('upfront-slider');
+    const residualSlider = document.getElementById('residual-slider');
+    const upfront = parseInt(upfrontSlider.value);
+    const residual = parseInt(residualSlider.value);
+
+    const suggestedResidual = getResidualForUpfront(upfront);
+
+    document.getElementById('upfront-display').textContent = '$' + upfront.toLocaleString();
+    document.getElementById('residual-display').textContent = residual + '%';
+
+    const upfrontInsight = document.getElementById('upfront-insight');
+    if (upfront === 0) {
+      upfrontInsight.innerHTML = '<strong>Pure equity arrangement.</strong> No upfront fee means the Developer is working entirely on deferred compensation. This increases the required residual rate significantly and is only viable with a strong revenue share agreement.';
+    } else if (upfront < 2000) {
+      upfrontInsight.innerHTML = '<strong>Minimal coverage.</strong> This covers basic server setup costs only. At this level, a higher residual rate is required to make the partnership viable. The Developer is contributing significant labor value at near-zero upfront cost.';
+    } else if (upfront < 3500) {
+      upfrontInsight.innerHTML = '<strong>Partial coverage.</strong> This covers infrastructure and partial labor. A standard residual rate balances this arrangement. Suitable for partnerships with high-confidence revenue projections.';
+    } else if (upfront <= 3500) {
+      upfrontInsight.innerHTML = '<strong>Recommended balance.</strong> $3,500 covers server infrastructure (Supabase, Vercel), initial architecture setup, and approximately 40–60 hours of focused development. This is roughly 6% of fair market rate.';
+    } else if (upfront < 6000) {
+      upfrontInsight.innerHTML = '<strong>Above-standard commitment.</strong> This level of commitment demonstrates strong confidence in the partnership. A reduced residual rate is appropriate at this tier.';
+    } else {
+      upfrontInsight.innerHTML = '<strong>Premium commitment.</strong> At this level, the upfront fee covers a substantial portion of development labor. A reduced residual reflects the higher initial investment and is a strong foundation for a long-term partnership.';
+    }
+
+    const residualInsight = document.getElementById('residual-insight');
+    if (residual <= 7) {
+      residualInsight.innerHTML = '<strong>Low residual — offset by higher upfront.</strong> This is only balanced when the commitment fee is $5,000 or above. At lower upfront amounts, a 7% residual may not adequately compensate for the long-term value delivered.';
+    } else if (residual <= 10) {
+      residualInsight.innerHTML = '<strong>Standard partner rate.</strong> At ' + residual + '%, the residual is applied to all wholesale revenue processed through Steady Quote once the Production Trigger is reached (11th quote generated). This is standard for equity-in-lieu arrangements.';
+    } else if (residual <= 15) {
+      residualInsight.innerHTML = '<strong>Elevated residual.</strong> At ' + residual + '%, this reflects a lower upfront commitment. The Developer is accepting deferred compensation in exchange for a larger ongoing share of platform revenue.';
+    } else if (residual <= 20) {
+      residualInsight.innerHTML = '<strong>High residual — substantial deferred compensation.</strong> At ' + residual + '%, this is appropriate only when the upfront fee is minimal or absent. The Developer is contributing significant labor value with most compensation deferred to production revenue.';
+    } else {
+      residualInsight.innerHTML = '<strong>Maximum residual.</strong> At ' + residual + '%, this represents a near-pure equity arrangement. The Developer is providing full technical resources with compensation tied almost entirely to platform performance.';
+    }
+
+    const discount = MARKET_VALUE - upfront;
+    const pct = Math.round((discount / MARKET_VALUE) * 100);
+    document.getElementById('s-upfront').textContent = upfront === 0 ? '$0 · Equity-based' : '$' + upfront.toLocaleString();
+    document.getElementById('s-residual').textContent = residual + '% of wholesale revenue';
+    document.getElementById('s-discount').textContent = pct + '% ($' + discount.toLocaleString() + ')';
+
+    document.getElementById('sig-upfront').textContent = upfront === 0 ? '$0 (Equity arrangement)' : '$' + upfront.toLocaleString();
+    document.getElementById('sig-residual').textContent = residual + '% of wholesale revenue processed through Steady Quote';
+    document.getElementById('ms-amount').textContent = upfront === 0 ? '0' : upfront.toLocaleString();
+
+    const warning = document.getElementById('balance-warning');
+    const balanced = residual >= suggestedResidual - 2;
+    if (!balanced && upfront < 5000) {
+      warning.style.display = 'block';
+      warning.innerHTML = '⚠ <strong style="color:var(--gold-light);">Note:</strong> The current residual rate (' + residual + '%) is below the suggested rate for a $' + upfront.toLocaleString() + ' commitment (' + suggestedResidual + '%). The Developer may request an adjustment before finalizing the agreement.';
+    } else {
+      warning.style.display = 'none';
+    }
+  }
+
+  /* SIGNATURE PAD */
+  const canvas = document.getElementById('sig-canvas');
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+  let hasSig = false;
+
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    if (e.touches) {
+      return { x: (e.touches[0].clientX - rect.left) * scaleX, y: (e.touches[0].clientY - rect.top) * scaleY };
+    }
+    return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+  }
+
+  canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; document.getElementById('sig-canvas-hint').classList.add('hidden'); checkReady(); });
+  canvas.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('mouseleave', () => drawing = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSig = true; document.getElementById('sig-canvas-hint').classList.add('hidden'); checkReady(); }, { passive: false });
+  canvas.addEventListener('touchend', () => drawing = false);
+
+  function clearSig() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasSig = false;
+    document.getElementById('sig-canvas-hint').classList.remove('hidden');
+    checkReady();
+  }
+
+  function checkReady() {
+    const name = document.getElementById('sig-name').value.trim();
+    const email = document.getElementById('sig-email').value.trim();
+    const ck1 = document.getElementById('ck1').checked;
+    const ck2 = document.getElementById('ck2').checked;
+    const ck3 = document.getElementById('ck3').checked;
+    const ready = name.length > 2 && email.includes('@') && ck1 && ck2 && ck3 && hasSig;
+    document.getElementById('sign-btn').disabled = !ready;
+  }
+
+  async function submitAgreement() {
+    const btn = document.getElementById('sign-btn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    const upfront = parseInt(document.getElementById('upfront-slider').value);
+    const residual = parseInt(document.getElementById('residual-slider').value);
+
+    const payload = {
+      name:        document.getElementById('sig-name').value.trim(),
+      title:       document.getElementById('sig-title').value.trim(),
+      email:       document.getElementById('sig-email').value.trim(),
+      date:        document.getElementById('sig-date').value,
+      upfront_fee: '$' + upfront.toLocaleString(),
+      residual_rate: residual + '% of wholesale revenue',
+      production_trigger: '11th quote generated',
+      ip_ownership: 'Developer retains 100% of source code',
+      client_license: 'Non-Exclusive User License · Perpetual',
+      milestone_1_refund: 'Active — Shell delivery within 14 days',
+      signature_captured: 'Yes — drawn on document',
+      agreed_terms: 'Checkboxes 1, 2, 3 confirmed',
+      document: 'Steady Quote Partnership Framework · MOU'
+    };
+
+    try {
+      const res = await fetch('https://formspree.io/f/xlgzzqjn', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        document.getElementById('sig-form-area').style.display = 'none';
+        document.getElementById('sig-success').style.display = 'block';
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Sign & Confirm Partnership Framework →';
+        alert('Submission failed. Please check your connection and try again.');
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Sign & Confirm Partnership Framework →';
+      alert('Network error. Please check your connection and try again.');
+    }
+  }
+
+  /* REVEAL */
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); });
+  }, { threshold: 0.07 });
+  revealEls.forEach(el => revealObs.observe(el));
+
+  /* NAV DOTS */
+  const allSections = document.querySelectorAll('section');
+  const dotsContainer = document.getElementById('nav-dots');
+  allSections.forEach((s, i) => {
+    const dot = document.createElement('span');
+    dot.title = s.id || 'Section ' + (i+1);
+    dot.addEventListener('click', () => s.scrollIntoView({ behavior: 'smooth' }));
+    dotsContainer.appendChild(dot);
+  });
+  const dots = dotsContainer.querySelectorAll('span');
+  const sectionObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const idx = Array.from(allSections).indexOf(e.target);
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+    });
+  }, { threshold: 0.35 });
+  allSections.forEach(s => sectionObs.observe(s));
+
+  updateTerms();
+</script>
+
+</body>
+</html>
